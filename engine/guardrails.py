@@ -20,7 +20,9 @@ _HUMAN_REQUEST = re.compile(
     r".{0,25}\b(manusia|orang asli|cs|admin|operator|petugas|agen|agent|human)\b"
     r"|\b(bicara|ngobrol|ngomong|chat|hubungi|telepon|telpon|ketemu|bertemu)\b.{0,15}"
     r"\b(orangnya|aslinya|yang asli|orang beneran|pemiliknya)\b"
-    r"|\bmana\s+(orangnya|aslinya)\b",
+    r"|\bmana\s+(orangnya|aslinya)\b"
+    r"|\b(bicara|ngobrol|ngomong|chat|diskusi|konsultasi|hubungi|hubungkan|sambungkan|telepon|telpon|ketemu|meeting)\b"
+    r".{0,25}\b(tim|team)(nya)?\b",
     re.I,
 )
 _LEGAL_OR_ANGRY = re.compile(

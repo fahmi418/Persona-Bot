@@ -268,3 +268,17 @@ def test_asking_for_the_real_person_is_recognised_without_false_alarms(text, exp
     from engine.guardrails import wants_human
 
     assert wants_human(text) is expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Saya mau ngobrol sama timnya langsung", True),
+    ("bisa diskusi dengan tim ethermind?", True),
+    ("tolong hubungkan saya ke team kalian", True),
+    ("timnya siapa aja kak?", False),
+    ("saya punya tim 5 orang, butuh dashboard", False),
+    ("mau bikin aplikasi chat untuk timbangan digital", False),
+])
+def test_asking_to_talk_to_the_team(text, expected):
+    from engine.guardrails import wants_human
+
+    assert wants_human(text) is expected

@@ -6,13 +6,25 @@ UNSUPPORTED_REPLY = "Maaf, aku baru bisa membaca pesan teks ya."
 
 
 class InstagramAdapter(ChannelAdapter):
-    """Instagram Messaging API (Instagram Login). Token: instagram_business_manage_messages."""
+    """Instagram Messaging API, dua jenis token:
+
+    IG...  Instagram Login -> graph.instagram.com/me
+    EAA... Facebook Login for Business -> graph.facebook.com/{ig_id} (ig_id wajib diisi)
+    """
 
     name = "instagram"
     max_bytes = 950  # batas Instagram: 1000 byte per pesan teks
 
     def _base(self, creds: dict) -> str:
-        return creds.get("api_base") or f"https://graph.instagram.com/{self.graph_version}"
+        host = "graph.facebook.com" if self._is_facebook(creds) else "graph.instagram.com"
+        return creds.get("api_base") or f"https://{host}/{self.graph_version}"
+
+    @staticmethod
+    def _is_facebook(creds: dict) -> bool:
+        return creds.get("access_token", "").startswith("EAA")
+
+    def _node(self, creds: dict) -> str:
+        return creds.get("ig_id", "") if self._is_facebook(creds) else "me"
 
     def _auth(self, creds: dict) -> dict:
         return {"Authorization": f"Bearer {creds['access_token']}"}
@@ -20,14 +32,14 @@ class InstagramAdapter(ChannelAdapter):
     def _send_one(self, creds: dict, recipient: str, text: str) -> None:
         self.request(
             "POST",
-            f"{self._base(creds)}/me/messages",
+            f"{self._base(creds)}/{self._node(creds)}/messages",
             headers=self._auth(creds),
             json={"recipient": {"id": recipient}, "message": {"text": text}},
         )
 
     def typing(self, creds: dict, recipient: str, message_id: str | None = None) -> None:
         self.request(
-            "POST", f"{self._base(creds)}/me/messages", headers=self._auth(creds),
+            "POST", f"{self._base(creds)}/{self._node(creds)}/messages", headers=self._auth(creds),
             json={"recipient": {"id": recipient}, "sender_action": "typing_on"},
         )
 
@@ -40,6 +52,16 @@ class InstagramAdapter(ChannelAdapter):
     def verify(self, creds: dict) -> tuple[str, str]:
         if not creds.get("access_token"):
             raise ChannelError("instagram: access_token wajib diisi")
+        if self._is_facebook(creds):
+            ig_id = creds.get("ig_id", "").strip()
+            if not ig_id.isdigit():
+                raise ChannelError("instagram: token EAA butuh ID akun Instagram (angka)")
+            info = self.request(
+                "GET", f"{self._base(creds)}/{ig_id}", headers=self._auth(creds), params={"fields": "id,username"}
+            )
+            if not info.get("id"):
+                raise ChannelError("instagram: akun tidak bisa dibaca dengan token ini")
+            return str(info["id"]), f"@{info.get('username', '')}"
         me = self.request(
             "GET", f"{self._base(creds)}/me", headers=self._auth(creds), params={"fields": "user_id,username"}
         )

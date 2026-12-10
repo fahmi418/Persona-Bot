@@ -279,3 +279,18 @@ def test_malformed_telegram_attachment_does_not_crash(api, engine, tg, platforms
     body = {"update_id": 99, "message": {"message_id": 1, "photo": [{}], "chat": {"id": 555, "type": "private"}, "from": {"id": 555, "is_bot": False}}}
     res = api.post(f"/webhooks/telegram/{tg}", json=body, headers={"x-telegram-bot-api-secret-token": tg_secret(engine, tg)})
     assert res.status_code == 200
+
+
+def test_instagram_facebook_login_token_uses_facebook_graph(api, client_id, platforms, llm):
+    platforms.media_info["178"] = {"id": "178", "username": "toko.id"}
+
+    def connect(credentials):
+        return api.post(f"/api/v1/clients/{client_id}/channels", json={"channel": "instagram", "credentials": credentials}, headers=ADMIN)
+
+    assert connect({"access_token": "EAAtoken"}).status_code == 400  # tanpa ID akun
+    res = connect({"access_token": "EAAtoken", "ig_id": "178"})
+    assert res.status_code == 201 and res.json()["external_id"] == "178" and res.json()["label"] == "@toko.id"
+
+    post_meta(api, {"object": "instagram", "entry": [{"id": "178", "messaging": [{"sender": {"id": "u1"}, "message": {"mid": "m1", "text": "halo"}}]}]})
+    sent = [r for r in platforms.requests if r.method == "POST" and "/178/messages" in str(r.url)]
+    assert sent and sent[-1].url.host == "graph.facebook.com" and sent[-1].headers["authorization"] == "Bearer EAAtoken"

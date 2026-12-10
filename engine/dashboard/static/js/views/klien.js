@@ -9,7 +9,7 @@ const TABS = [["gaya", "Gaya persona"], ["persona", "Batasan"], ["kanal", "Kanal
 const CREDENTIALS = {
   telegram: [["bot_token", "Token bot (dari @BotFather)", true]],
   whatsapp_baileys: [],
-  instagram: [["access_token", "Access token Instagram", true], ["app_secret", "App secret (opsional, bila memakai Meta App sendiri)", true]],
+  instagram: [["access_token", "Access token Instagram", true], ["ig_id", "ID akun Instagram (wajib bila token diawali EAA)", false], ["app_secret", "App secret (opsional, bila memakai Meta App sendiri)", true]],
   messenger: [["access_token", "Page access token", true], ["app_secret", "App secret (opsional)", true]],
   whatsapp: [["access_token", "Access token WhatsApp Cloud API", true], ["phone_number_id", "Phone number ID", false], ["app_secret", "App secret (opsional)", true]],
   web: [],

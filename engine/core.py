@@ -311,7 +311,7 @@ class Engine:
     def _system_prompt(self, db, conv, client, intake: IntakeForm) -> str:
         prompt = build_system_prompt(intake) + "\n" + RUNTIME_RULES
         if self.tools is not None:
-            prompt += WEB_RULE
+            prompt += WEB_RULE + f"\n- Tanggal hari ini {utcnow():%Y-%m-%d}; pakai tahun ini saat mencari info terbaru."
         prompt += policy_for_persona(intake.persona).prompt_rule()
         if intake.persona.handover_triggers.on_high_value_transaction:
             prompt += HIGH_VALUE_RULE

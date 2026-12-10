@@ -241,3 +241,15 @@ def test_embedder_errors_become_embedding_error():
     bad = embeddings_client(lambda r: httpx.Response(429, json={"error": {"message": "quota"}}))
     with pytest.raises(EmbeddingError):
         OpenAIEmbedder(bad, "m", 0).embed(["a"])
+
+
+def test_embedder_accepts_missing_index_on_first_item():
+    def handler(req):
+        body = vectors_response(3)
+        for item in body["data"]:
+            if item["index"] == 0:
+                del item["index"]  # begitu yang dikirim Gemini
+        return httpx.Response(200, json=body)
+
+    out = OpenAIEmbedder(embeddings_client(handler), "m", 0).embed(["a", "b", "c"])
+    assert [v[0] for v in out] == [0.0, 1.0, 2.0]

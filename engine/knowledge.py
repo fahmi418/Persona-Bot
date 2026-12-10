@@ -70,7 +70,10 @@ class OpenAIEmbedder:
             log.warning("Endpoint menolak parameter dimensions; memakai ukuran bawaan model")
             self.dimensions = 0
             resp = self.client.embeddings.create(model=self.model, input=batch)
-        return [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]
+        if len(resp.data) != len(batch):
+            raise EmbeddingError(f"jumlah embedding {len(resp.data)} tidak sama dengan {len(batch)} potongan")
+        # Gemini mengosongkan `index` untuk item pertama (nilai 0)
+        return [d.embedding for d in sorted(resp.data, key=lambda d: d.index or 0)]
 
 
 def build_embedder(settings: Settings) -> OpenAIEmbedder | None:

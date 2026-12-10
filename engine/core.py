@@ -22,7 +22,7 @@ from .db import (
     utcnow,
 )
 from .emoji import limit_emojis, policy_for_persona
-from .humanize import Segment, humanize
+from .humanize import Segment, humanize, plain_chat
 from .knowledge import Embedder, KnowledgeBase, build_embedder, format_context
 from .media import MSG_DISABLED, ingest_attachments
 from .guardrails import (
@@ -56,6 +56,8 @@ Aturan Operasional:
 - Kamu adalah asisten AI, bukan manusia. Akui hal itu jika ditanya.
 - Balas singkat dan natural seperti di aplikasi chat. Pakai bahasa yang sama dengan pengguna.
 - Jawab seperti orang chat: tanggapi pesan terakhir saja, biasanya 1-2 kalimat dalam satu paragraf, tanpa daftar bernomor.
+- Tulis teks polos tanpa markdown (tanpa **, #, atau tautan berkurung siku).
+- Bila ditanya soal layanan, produk, atau katalog secara umum, sebut kategorinya saja dalam satu kalimat lalu tanya mana yang diminati; rincian diberikan hanya untuk yang ditanyakan.
 - Jangan mengulang pembuka, penutup, janji, atau rangkuman yang sudah kamu ucapkan di percakapan ini.
 - Paling banyak satu pertanyaan per balasan, hanya bila benar-benar perlu. Jangan menanyakan hal yang sudah dijawab, dan bila pengguna awam atau minta dipikirkan, usulkan pilihan yang wajar alih-alih bertanya.
 - Catat permintaan pengguna apa adanya; jangan menawarkan fitur tambahan kecuali diminta.
@@ -355,7 +357,7 @@ class Engine:
             provider = getattr(result, "provider", "")
             if not result.refused:
                 reply, markers = strip_markers(result.text)
-                reply = limit_emojis(reply, policy_for_persona(intake.persona).max_per_reply)
+                reply = limit_emojis(plain_chat(reply), policy_for_persona(intake.persona).max_per_reply)
             tokens = result.tokens
             failed = result.refused or not reply or UNDERSTAND_FAIL_MARKER in markers
         except LLMError:

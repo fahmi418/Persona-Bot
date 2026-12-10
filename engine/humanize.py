@@ -15,6 +15,15 @@ class Segment:
     typing_seconds: float
 
 
+def plain_chat(text: str) -> str:
+    """Buang markdown: kanal chat menampilkan tanda ** dan # apa adanya."""
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1 (\2)", text)
+    text = re.sub(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1", r"\2", text)
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s+", "", text)
+    text = re.sub(r"(?m)^(\s*)[-*]\s+", "\\1• ", text)
+    return text.replace("`", "")
+
+
 def split_bubbles(text: str, max_bubbles: int) -> list[str]:
     """Pecah di baris kosong. Daftar/langkah (baris berbullet) tetap utuh dalam satu gelembung."""
     parts = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]

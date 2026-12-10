@@ -153,3 +153,10 @@ def test_web_widget_gets_bubbles_and_typing_ms(typing_env, llm):
     res = api.post(f"/api/v1/web/{key}/chat", json={"end_user_id": user, "message": "halo"}).json()
     assert len(res["replies"]) == 3 and len(res["typing_ms"]) == 3
     assert all(ms > 0 for ms in res["typing_ms"]) and sleeps == []  # web tidak tidur di server
+
+
+def test_markdown_is_stripped_for_chat_channels():
+    from engine.humanize import plain_chat
+
+    raw = "## Katalog\n- **AI Automation**: chatbot\n- Lihat [situs](https://x.id/a) dan `kode`\n2 * 3 = 6, file_name_ok"
+    assert plain_chat(raw) == "Katalog\n• AI Automation: chatbot\n• Lihat situs (https://x.id/a) dan kode\n2 * 3 = 6, file_name_ok"

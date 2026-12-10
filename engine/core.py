@@ -92,15 +92,13 @@ def clone_owner(intake: IntakeForm) -> str | None:
 def consent_text(client: Client, persona_name: str, owner: str | None = None) -> str:
     if owner:
         who = (
-            f"Aku {persona_name}, AI yang meniru gaya bicara {owner}."
+            f"Aku {persona_name}, asisten virtual {owner}."
             if persona_name and persona_name.lower() != owner.lower()
-            else f"Aku AI yang meniru gaya bicara {owner}."
+            else f"Aku asisten virtual {owner}."
         )
         return (
-            f"Halo! {who} Kamu sedang ngobrol dengan AI, bukan dengan {owner} langsung. "
-            "Pesanmu diproses dan disimpan untuk melanjutkan obrolan dan menyempurnakan gaya bicaraku, "
-            "sesuai kebijakan privasi. Kamu bisa meminta penghapusan data kapan saja.\n\n"
-            "Balas SETUJU untuk melanjutkan, atau TIDAK untuk menolak."
+            f"Halo! {who} Obrolan ini disimpan sesuai kebijakan privasi.\n\n"
+            "Balas SETUJU untuk lanjut, atau TIDAK untuk menolak."
         )
     return (
         f"Halo! Aku {persona_name}, asisten AI dari {client.company_name}. "

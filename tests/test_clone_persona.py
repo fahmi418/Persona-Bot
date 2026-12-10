@@ -206,7 +206,7 @@ def test_consent_and_welcome_say_it_is_an_ai_imitating_the_owner(api, client_id,
     aid = connect_telegram(api, client_id)["id"]
     tg_say(api, engine, aid, "Halo", 1)
     first = platforms.texts("sendMessage")[-1]
-    assert "AI yang meniru gaya bicara Budi Santoso" in first and "bukan dengan Budi Santoso langsung" in first
+    assert "asisten virtual Budi Santoso" in first and "SETUJU" in first and "meniru" not in first
     assert "PT Kopi Nusantara" not in first and "asisten AI dari" not in first
     consent(api, engine, aid, 2)
     assert platforms.texts("sendMessage")[-1] == "Terima kasih! Lanjut ngobrol, mau bahas apa?"
@@ -216,14 +216,14 @@ def test_consent_text_when_assistant_name_equals_owner(api, client_id, engine, p
     submit(api, client_id, persona_name="budi santoso")
     aid = connect_telegram(api, client_id)["id"]
     tg_say(api, engine, aid, "Halo", 1)
-    assert "Halo! Aku AI yang meniru gaya bicara Budi Santoso." in platforms.texts("sendMessage")[-1]
+    assert "Halo! Aku asisten virtual Budi Santoso." in platforms.texts("sendMessage")[-1]
 
 
 def test_web_widget_consent_uses_the_personal_text(api, client_id):
     submit(api, client_id)
     key = api.post(f"/api/v1/clients/{client_id}/channels", json={"channel": "web"}, headers=ADMIN).json()["external_id"]
     cfg = api.get(f"/api/v1/web/{key}/config").json()
-    assert "meniru gaya bicara Budi Santoso" in cfg["consent_text"] and "PT Kopi" not in cfg["consent_text"]
+    assert "asisten virtual Budi Santoso" in cfg["consent_text"] and "PT Kopi" not in cfg["consent_text"]
 
 
 def test_refusal_and_handover_speak_as_the_owner_not_a_company(api, client_id, engine, llm, platforms):

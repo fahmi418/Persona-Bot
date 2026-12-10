@@ -42,6 +42,19 @@ def _sweep_loop(engine: Engine, stop: threading.Event) -> None:
             log.exception("Sweeper sesi idle gagal")
 
 
+KEEP_ALIVE_SECONDS = 600  # Render gratis menidurkan layanan setelah 15 menit tanpa permintaan masuk
+
+
+def _keep_alive_loop(engine: Engine, stop: threading.Event) -> None:
+    """Panggil alamat publik sendiri supaya host gratis tidak menidurkan server."""
+    url = f"{engine.settings.public_base_url}/healthz"
+    while not stop.wait(KEEP_ALIVE_SECONDS):
+        try:
+            engine.http.get(url, timeout=30)
+        except httpx.HTTPError as exc:
+            log.warning("Keep-alive gagal: %s", exc)
+
+
 def create_app(
     settings: Settings | None = None,
     llm: LLMProvider | None = None,
@@ -63,6 +76,8 @@ def create_app(
         stop = threading.Event()
         if settings.idle_sweeper:
             threading.Thread(target=_sweep_loop, args=(engine, stop), daemon=True).start()
+        if settings.keep_alive and settings.public_base_url.startswith("https://"):
+            threading.Thread(target=_keep_alive_loop, args=(engine, stop), daemon=True).start()
         yield
         stop.set()
 

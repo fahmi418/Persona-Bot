@@ -59,6 +59,7 @@ class Settings:
     window_size: int = 20
     idle_minutes: int = 30
     idle_sweeper: bool = True
+    keep_alive: bool = False
     rate_limit_per_minute: int = 20
 
     meta_verify_token: str = ""
@@ -106,6 +107,7 @@ class Settings:
             window_size=int(e("WINDOW_SIZE", cls.window_size)),
             idle_minutes=int(e("IDLE_MINUTES", cls.idle_minutes)),
             idle_sweeper=_bool("IDLE_SWEEPER", True),
+            keep_alive=_bool("KEEP_ALIVE", False),
             rate_limit_per_minute=int(e("RATE_LIMIT_PER_MINUTE", cls.rate_limit_per_minute)),
             meta_verify_token=e("META_VERIFY_TOKEN", ""),
             meta_app_secret=e("META_APP_SECRET", ""),

@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+fakeredis>=2.20
+lupa>=2
+pymupdf>=1.24

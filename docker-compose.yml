@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://persona:persona@db:5432/persona
+      REDIS_URL: redis://redis:6379/0
+      BAILEYS_BRIDGE_URL: http://wa-bridge:3001
+    ports: ["8000:8000"]
+    depends_on: [db, redis, wa-bridge]
+
+  wa-bridge:
+    build: ./wa-bridge
+    environment:
+      PORT: 3001
+      ENGINE_BASE_URL: http://app:8000
+      BRIDGE_TOKEN: ${BAILEYS_BRIDGE_TOKEN}
+    volumes: [wa_sessions:/app/sessions]
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: persona
+      POSTGRES_PASSWORD: persona
+      POSTGRES_DB: persona
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:
+  wa_sessions:

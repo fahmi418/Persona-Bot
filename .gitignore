@@ -1,0 +1,8 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+wa-bridge/node_modules/
+wa-bridge/sessions/
+*.db.bak*
+*.bak-*

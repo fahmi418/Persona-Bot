@@ -8,6 +8,7 @@ import re
 
 UNDERSTAND_FAIL_MARKER = "[[TIDAK_PAHAM]]"
 HIGH_VALUE_MARKER = "[[NILAI_BESAR]]"
+LEAD_READY_MARKER = "[[SIAP_DIPROSES]]"
 
 AGREE = {"setuju", "saya setuju", "ya", "iya", "ok", "oke", "yes", "agree", "/setuju", "lanjut"}
 DECLINE = {"tidak", "tidak setuju", "tolak", "no", "/tolak", "nggak", "gak", "ga"}
@@ -55,7 +56,7 @@ def is_legal_or_angry(text: str) -> bool:
 
 
 def strip_markers(text: str) -> tuple[str, set[str]]:
-    found = {m for m in (UNDERSTAND_FAIL_MARKER, HIGH_VALUE_MARKER) if m in text}
+    found = {m for m in (UNDERSTAND_FAIL_MARKER, HIGH_VALUE_MARKER, LEAD_READY_MARKER) if m in text}
     for m in found:
         text = text.replace(m, "")
     return text.strip(), found

@@ -345,6 +345,7 @@ export function mount(root, ctx) {
       off: h("textarea", { class: "textarea", rows: 5, placeholder: "Satu per baris. Contoh: Politik" }, (i.off_limit_topics ?? []).join("\n")),
       human: h("input", { type: "checkbox", checked: !!t.on_user_request }),
       legal: h("input", { type: "checkbox", checked: !!t.on_legal_complaint }),
+      lead: h("input", { type: "checkbox", checked: !!t.on_lead_complete }),
       fails: h("input", { class: "input input-short", type: "number", min: 0, max: 10, value: t.on_repeat_failure_count ?? 0, "aria-label": "Jumlah gagal paham berturut-turut" }),
     };
     const error = h("p", { class: "form-error", role: "alert", hidden: true });
@@ -355,6 +356,7 @@ export function mount(root, ctx) {
       h("fieldset", { class: "fieldset" }, h("legend", {}, "Kapan bot berhenti menjawab supaya kamu bisa mengambil alih"),
         h("label", { class: "check" }, f.human, "Pengguna minta bicara langsung dengan orangnya"),
         h("label", { class: "check" }, f.legal, "Pesan bernada keluhan hukum atau sangat marah"),
+        h("label", { class: "check" }, f.lead, "Kebutuhan klien sudah lengkap dan siap diproses"),
         h("label", { class: "check" }, "Bot gagal paham berturut-turut: ", f.fails, h("span", { class: "muted" }, " kali (0 = nonaktif)")),
         h("p", { class: "muted" }, "Setelah bot berhenti, kamu membalas dari menu Percakapan. Tanpa centang apa pun, bot selalu menjawab sendiri. Kamu juga bisa mengambil alih percakapan kapan saja dari sana.")),
       error,
@@ -374,7 +376,7 @@ export function mount(root, ctx) {
           off_limit_topics: lines(f.off.value),
           handover_triggers: {
             ...t,
-            on_user_request: f.human.checked, on_legal_complaint: f.legal.checked,
+            on_user_request: f.human.checked, on_legal_complaint: f.legal.checked, on_lead_complete: f.lead.checked,
             on_repeat_failure_count: Number(f.fails.value) || 0,
           },
         });

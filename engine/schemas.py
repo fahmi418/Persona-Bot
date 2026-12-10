@@ -12,6 +12,7 @@ class HandoverTriggers(BaseModel):
     on_legal_complaint: bool = False
     on_high_value_transaction: bool = False
     on_user_request: bool = False
+    on_lead_complete: bool = False
     on_repeat_failure_count: int = 0
 
 

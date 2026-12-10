@@ -52,6 +52,16 @@ class TelegramAdapter(ChannelAdapter):
         return self.request("POST", self._url(creds, "getUpdates"), json=body, timeout=timeout + 10).get("result", [])
 
 
+def group_chatid_request(update: dict) -> str | None:
+    """Perintah /chatid di grup: dipakai untuk mencari TEAM_CHAT_ID."""
+    msg = update.get("message") or {}
+    chat = msg.get("chat", {})
+    command = (msg.get("text") or "").strip().split(" ")[0].split("@")[0].lower()
+    if chat.get("type") in ("group", "supergroup") and command == "/chatid":
+        return str(chat["id"])
+    return None
+
+
 def parse_update(account_id: str, update: dict) -> tuple[Incoming | None, str | None]:
     """Return (pesan untuk pipeline, chat_id yang perlu diberi catatan 'tidak didukung')."""
     msg = update.get("message")

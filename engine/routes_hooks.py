@@ -19,7 +19,7 @@ from .channels.meta import (
     parse_whatsapp,
 )
 from .channels.telegram import UNSUPPORTED_REPLY as TG_UNSUPPORTED
-from .channels.telegram import parse_update
+from .channels.telegram import group_chatid_request, parse_update
 from .core import Engine, consent_text
 from .db import ChannelAccount, Client, Conversation, Message
 from .deps import client_ip, get_engine
@@ -48,7 +48,15 @@ async def telegram_webhook(
     if not safe_equals(secret, request.headers.get("x-telegram-bot-api-secret-token", "")):
         raise HTTPException(403, "Secret token tidak valid")
 
-    incoming, unsupported_chat = parse_update(str(account_id), await request.json())
+    update = await request.json()
+    group_id = group_chatid_request(update)
+    if group_id:
+        background.add_task(
+            engine.notify_unsupported, str(account_id), group_id,
+            f"ID grup ini: {group_id}\nIsikan ke TEAM_CHAT_ID supaya tim diberi tahu di sini.",
+        )
+        return {"ok": True}
+    incoming, unsupported_chat = parse_update(str(account_id), update)
     if incoming:
         background.add_task(engine.handle_and_send, incoming)
     elif unsupported_chat:

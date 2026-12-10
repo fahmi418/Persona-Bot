@@ -66,6 +66,7 @@ class Settings:
     meta_app_secret: str = ""
     meta_graph_version: str = "v21.0"
     handover_webhook_url: str = ""
+    team_chat_id: str = ""
     send_retry_delay: float = 1.0
 
     baileys_bridge_url: str = "http://127.0.0.1:3001"
@@ -113,6 +114,7 @@ class Settings:
             meta_app_secret=e("META_APP_SECRET", ""),
             meta_graph_version=e("META_GRAPH_VERSION", cls.meta_graph_version),
             handover_webhook_url=e("HANDOVER_WEBHOOK_URL", ""),
+            team_chat_id=e("TEAM_CHAT_ID", "").strip(),
             baileys_bridge_url=e("BAILEYS_BRIDGE_URL", cls.baileys_bridge_url).rstrip("/"),
             baileys_bridge_token=e("BAILEYS_BRIDGE_TOKEN", ""),
         )

@@ -75,6 +75,7 @@ export const CHANNELS = {
 };
 
 export const REASONS = {
+  lead_complete: "Kebutuhan klien lengkap",
   user_request: "Pengguna minta bicara langsung",
   legal_or_negative: "Keluhan hukum atau emosi negatif",
   repeat_failure: "Bot gagal paham berulang",
